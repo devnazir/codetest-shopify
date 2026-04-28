@@ -1,0 +1,64 @@
+{%- comment -%}
+  Snippet:     expert-card.liquid
+  Description: Renders a Product Expert Review card from a Metaobject reference.
+               Used by sections/expert-review.liquid — a standalone section
+               added to the product template via the Theme Editor.
+  Usage:
+    {%- render 'expert-card',
+      expert: product.metafields.custom.expert_profile.value,
+      heading: section.settings.heading,
+      block: section
+    -%}
+  Parameters:
+    - expert  {Metaobject} The metaobject entry linked via the product metafield.
+    - heading {String}     The section-level heading from the Theme Editor setting.
+    - block   {Object}     The section or block object for shopify_attributes.
+{%- endcomment -%}
+
+{%- if expert != blank -%}
+  {%- assign expert_name  = expert.name  | default: '' -%}
+  {%- assign expert_bio   = expert.bio   | default: '' -%}
+  {%- assign expert_photo = expert.photo -%}
+  {%- assign card_heading = heading | default: 'Meet Our Expert' -%}
+
+  <div class="expert-card quick-add-hidden" {{ block.shopify_attributes }}>
+    <h2 class="expert-card__heading">
+      {{- card_heading | escape -}}
+    </h2>
+
+    <div class="expert-card__body">
+      {%- if expert_photo != blank -%}
+        <div class="expert-card__photo-wrapper">
+          <img
+            class="expert-card__photo"
+            src="{{ expert_photo | image_url: width: 160, height: 160, crop: 'center' }}"
+            srcset="
+              {{ expert_photo | image_url: width: 80,  height: 80,  crop: 'center' }}  80w,
+              {{ expert_photo | image_url: width: 160, height: 160, crop: 'center' }} 160w,
+              {{ expert_photo | image_url: width: 240, height: 240, crop: 'center' }} 240w
+            "
+            sizes="(min-width: 750px) 80px, 80px"
+            width="80"
+            height="80"
+            alt="{{ expert_name | escape }}"
+            loading="lazy"
+          >
+        </div>
+      {%- endif -%}
+
+      <div class="expert-card__content">
+        {%- if expert_name != blank -%}
+          <p class="expert-card__name">
+            <strong>{{- expert_name | escape -}}</strong>
+          </p>
+        {%- endif -%}
+
+        {%- if expert_bio != blank -%}
+          <div class="expert-card__bio">
+            {{- expert_bio | escape | newline_to_br -}}
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+{%- endif -%}
